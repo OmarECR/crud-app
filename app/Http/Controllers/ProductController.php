@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Inertia\Inertia;
 use App\Http\Requests\FormProductRequest;
 use App\Http\Resources\ProductResource;
@@ -43,7 +44,8 @@ class ProductController extends Controller
      */
     public function store(FormProductRequest $request)
     {
-        Product::create($request->validated());
+        $product = Product::create($request->validated());
+        $this->handleFormRequest($product, $request);
         return to_route('products.index')->with('message', 'Product created successfully.');
     }
 
@@ -58,24 +60,37 @@ class ProductController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Product $product)
     {
-        //
+        return Inertia::render('products/form',[
+            'product' => new ProductResource($product),
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(FormProductRequest    $request, Product $product)
     {
-        //
+        $product->update($request->validated());
+        $this->handleFormRequest($product, $request);
+        return to_route('products.index')->with('message', 'Product updated successfully.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Product $product)
     {
-        //
+        $product->delete();
+        return to_route('products.index')->with('message', 'Product deleted successfully.');
+    }
+
+    private function handleFormRequest(Product $product, FormProductRequest $request)
+    {
+        $image = $request->validated('image');
+        if ($image && $image instanceof UploadedFile) {
+            $product->addMedia($image)->toMediaCollection('image');
+        }
     }
 }

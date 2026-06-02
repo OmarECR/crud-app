@@ -25,6 +25,7 @@ class FormProductRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'image' => ['nullable', 'image', 'max:2048'],
         ];
     }
 }

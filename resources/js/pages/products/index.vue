@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import PlaceholderPattern from '@/components/PlaceholderPattern.vue';
 import { dashboard } from '@/routes';
 import products from '@/routes/products/index.js';
 import Button from '@/components/ui/button/Button.vue';
-import { Plus, Search } from 'lucide-vue-next';
+import { Plus, Search, Pencil, Trash } from 'lucide-vue-next';
 import { Product } from '@/types/index.js';
 import {
   Table,
@@ -40,6 +40,13 @@ const props = defineProps<{
 
 console.log('collection', props.collection);
 
+const onDelete = (product:any) => {
+    if (window.confirm('Are you sure you want to delete this Product ?')) {
+        router.delete(products.destroy({ product }));
+
+    }
+}
+
 </script>
 
 <template>
@@ -64,6 +71,7 @@ console.log('collection', props.collection);
         <Table>
             <TableHeader>
                 <TableRow>
+                    <TableHead>Image</TableHead>
                     <TableHead>Name</TableHead>
                     <TableHead>Description</TableHead>
                     <TableHead class="text-end">Actions</TableHead>
@@ -71,13 +79,20 @@ console.log('collection', props.collection);
             </TableHeader>
             <TableBody>
                 <TableRow v-for="item in collection.data" :key="item.id">
+                    <TableCell>
+                        <img :src="item.image ? item.image : '/apple-touch-icon.png'" 
+                        class="aspect-square bg-background h-10 w-10" />
+                    </TableCell>
                     <TableCell>{{ item.name }}</TableCell>
                     <TableCell>{{ item.description }}</TableCell>
                     <TableCell class="text-end">
-                        <Button variant="outline" size="sm">
-                            <Link :href="products.edit(item.id)" class="flex gap-1">
-                                Edit
+                        <Button variant="secondary" size="sm" class="mr-2" title="Edit">
+                            <Link :href="products.edit(item.id)">
+                                <Pencil />
                             </Link>
+                        </Button>
+                        <Button variant="destructive" size="sm" title="Delete" @click="onDelete(item.id)">
+                            <Trash />
                         </Button>
                     </TableCell>
                 </TableRow>
